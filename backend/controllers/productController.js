@@ -27,14 +27,15 @@ export const getProductById = async (req, res) => {
 }
 
 export const addProduct = async (req, res) => {
-    const { name, description, price, stock, category } = req.body
+    const { title, author, description, price, stock, category } = req.body
     const image = req.file?.filename
 
-    if (!name || !price || !category) return res.status(400).json({ message: 'Please fill up name, price, and category' })
+    if (!title || !author || !price || !category) return res.status(400).json({ message: 'Please fill up title, author, price, and category' })
 
     try {
         const newProduct = {
-            name,
+            title,
+            author,
             description: description || '',
             price,
             stock: stock || 0,
@@ -53,16 +54,16 @@ export const addProduct = async (req, res) => {
 
 export const editProduct = async (req, res) => {
     const productId = req.params.id
-    const { name, description, price, stock, category } = req.body
+    const { title, author, description, price, stock, category } = req.body
     const image = req.file?.filename
 
-    if (!name || !price || !category){
-        if (req.file){
+    if (!title || !author || !price || !category) {
+        if (req.file) {
             const deleteFilePath = path.join('uploads', req.file.filename)
             await fs.unlink(deleteFilePath)
         }
 
-        return res.status(400).json({ message: 'Please fill up name, price, and category' })
+        return res.status(400).json({ message: 'Please fill up title, author, price, and category' })
     }
 
     try {
@@ -81,7 +82,8 @@ export const editProduct = async (req, res) => {
 
         const editedProduct = {
             id: productId,
-            name,
+            title,
+            author,
             description: description || '',
             price,
             stock: stock || 0,

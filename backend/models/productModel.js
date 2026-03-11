@@ -24,12 +24,12 @@ export const getOneProduct = async (id) => {
 }
 
 export const addOneProduct = async (newProduct) => {
-    const { name, description, price, stock, categoryId, image } = newProduct
+    const { title, author, description, price, stock, image, categoryId } = newProduct
 
     try {
         const [result] = await db.execute(
-            'insert into products (name, description, price, stock, category_id, image_url) values (?, ?, ?, ?, ?, ?)',
-            [name, description, price, stock, categoryId, image]
+            'insert into products (title, author, description, price, stock, image_url, category_id) values (?, ?, ?, ?, ?, ?, ?)',
+            [title, author, description, price, stock, image, categoryId]
         )
 
         return result.affectedRows
@@ -39,12 +39,12 @@ export const addOneProduct = async (newProduct) => {
 }
 
 export const editOneProduct = async (editedProduct) => {
-    const { id, name, description, price, stock, categoryId, image } = editedProduct
+    const { id, title, author, description, price, stock, image, categoryId } = editedProduct
 
     try {
         const [result] = await db.execute(
-            'update products set name = ?, description = ?, price = ?, stock = ?, category_id = ?, image_url = ? where id = ?',
-            [name, description, price, stock, categoryId, image, id]
+            'update products set title = ?, author = ?, description = ?, price = ?, stock = ?, image_url = ?, category_id = ? where id = ?',
+            [title, author, description, price, stock, image, categoryId, id]
         )
 
         return result.affectedRows
