@@ -1,0 +1,125 @@
+import { getAllProducts, getOneProduct, addOneProduct, editOneProduct, deleteOneProduct } from "../models/productModel.js";
+import fs from 'fs/promises'
+import path from "path"
+
+export const getProducts = async (req, res) => {
+    try {
+        const products = await getAllProducts()
+
+        return res.status(200).json({ products })
+    } catch (error) {
+        console.log(error)
+    }
+}
+
+export const getProductById = async (req, res) => {
+    const productId = req.params.id
+
+    try {
+        const product = await getOneProduct(productId)
+        if (!product) return res.status(404).json({ message: 'Product not found.' })
+
+        return res.status(200).json({ product })
+
+    } catch (error) {
+        console.log(error)
+    }
+}
+
+export const addProduct = async (req, res) => {
+    const { name, description, price, stock, category } = req.body
+    const image = req.file?.filename
+
+    if (!name || !price || !category) return res.status(400).json({ message: 'Please fill up name, price, and category' })
+
+    try {
+        const newProduct = {
+            name,
+            description: description || '',
+            price,
+            stock: stock || 0,
+            categoryId: category,
+            image: image || null
+        }
+
+        const result = await addOneProduct(newProduct)
+        if (result < 1) return res.status(400).json({ message: 'Error adding new product.' })
+
+        return res.status(201).json({ message: 'Product added successfully.' })
+    } catch (error) {
+        console.log(error)
+    }
+}
+
+export const editProduct = async (req, res) => {
+    const productId = req.params.id
+    const { name, description, price, stock, category } = req.body
+    const image = req.file?.filename
+
+    if (!name || !price || !category){
+        if (req.file){
+            const deleteFilePath = path.join('uploads', req.file.filename)
+            await fs.unlink(deleteFilePath)
+        }
+
+        return res.status(400).json({ message: 'Please fill up name, price, and category' })
+    }
+
+    try {
+        const product = await getOneProduct(productId)
+        if (!product) return res.status(404).json({ message: 'Product not found.' })
+
+        if (product.image_url && image) {
+            const filePath = path.join('uploads', product.image_url)
+
+            try {
+                await fs.unlink(filePath)
+            } catch (error) {
+                console.log(error)
+            }
+        }
+
+        const editedProduct = {
+            id: productId,
+            name,
+            description: description || '',
+            price,
+            stock: stock || 0,
+            categoryId: category,
+            image: image || null
+        }
+
+        const result = await editOneProduct(editedProduct)
+        if (result < 1) return res.status(400).json({ message: 'Error editing product.' })
+
+        return res.status(201).json({ message: 'Product edited successfully.' })
+    } catch (error) {
+        console.log(error)
+    }
+}
+
+export const deleteProduct = async (req, res) => {
+    const productId = req.params.id
+
+    try {
+        const product = await getOneProduct(productId)
+        if (!product) return res.status(404).json({ message: 'Product not found.' })
+
+        if (product.image_url) {
+            const filePath = path.join('uploads', product.image_url)
+
+            try {
+                await fs.unlink(filePath)
+            } catch (error) {
+                console.log(error)
+            }
+        }
+
+        const result = await deleteOneProduct(productId)
+        if (result < 1) return res.status(404).json({ message: 'Product not found.' })
+
+        return res.status(200).json({ message: 'Product deleted successfully.' })
+    } catch (error) {
+        console.log(error)
+    }
+}
