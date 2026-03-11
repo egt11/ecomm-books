@@ -90,7 +90,7 @@ export const editProduct = async (req, res) => {
         }
 
         const result = await editOneProduct(editedProduct)
-        if (result < 1) return res.status(400).json({ message: 'Error editing product.' })
+        if (result < 1) return res.status(400).json({ message: 'Failed to edit product.' })
 
         return res.status(201).json({ message: 'Product edited successfully.' })
     } catch (error) {
@@ -116,7 +116,7 @@ export const deleteProduct = async (req, res) => {
         }
 
         const result = await deleteOneProduct(productId)
-        if (result < 1) return res.status(404).json({ message: 'Product not found.' })
+        if (result < 1) return res.status(404).json({ message: 'Failed to delete product.' })
 
         return res.status(200).json({ message: 'Product deleted successfully.' })
     } catch (error) {

@@ -1,4 +1,4 @@
-import { getUserByEmail, registerUser } from "../models/userModel.js";
+import { getUserByEmail, registerUser } from "../models/authModel.js";
 import bcrypt from 'bcrypt'
 import jwt from 'jsonwebtoken'
 import dotenv from 'dotenv'
