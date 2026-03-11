@@ -14,8 +14,8 @@ const PublicLayout = () => {
                         <Link to="/">
                             Home
                         </Link>
-                        <Link to="/products">
-                            Products
+                        <Link to="/shop">
+                            Shop
                         </Link>
                         <Link to="/login">
                             Login
