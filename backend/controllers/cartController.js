@@ -51,10 +51,14 @@ export const addToCart = async (req, res) => {
 }
 
 export const editItemFromCart = async (req, res) => {
+    const userId = req.user.id
     const cartId = req.params.id
     const { productId, quantity } = req.body
 
     try {
+        const cart = await getOneCart(userId)
+        if (Number(cartId) !== cart.id) return res.status(400).json({ message: 'Wrong cart.' })
+
         const result = await updateItemQuantity(cartId, productId, quantity)
 
         if (result < 1) return res.status(400).json({ message: 'Failed to edit item quantity.' })
@@ -66,10 +70,13 @@ export const editItemFromCart = async (req, res) => {
 }
 
 export const deleteFromCart = async (req, res) => {
+    const userId = req.user.id
     const cartId = req.params.id
     const { productId } = req.body
 
     try {
+        const cart = await getOneCart(userId)
+        if (Number(cartId) !== cart.id) return res.status(400).json({ message: 'Wrong cart.' })
 
         const result = await deleteItemFromCart(productId, cartId)
 
