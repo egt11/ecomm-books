@@ -1,5 +1,18 @@
 import db from '../config/db_connection.js'
 
+export const getItemFromCart = async (productId, cartId) => {
+    try {
+        const [rows] = await db.execute(
+            'select * from cart_items where product_id = ? and cart_id = ?',
+            [productId, cartId]
+        )
+
+        return rows[0]
+    } catch (error) {
+        console.log(error)
+    }
+}
+
 export const addItemToCart = async (cartId, productId, quantity) => {
     try {
         const [result] = await db.execute(

@@ -7,7 +7,7 @@ export const createOneCart = async (userId) => {
             [userId]
         )
 
-        return result.affectedRows
+        return result
     } catch (error) {
         console.log(error)
     }
