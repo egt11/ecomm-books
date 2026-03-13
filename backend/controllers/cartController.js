@@ -49,3 +49,34 @@ export const addToCart = async (req, res) => {
         console.log(error)
     }
 }
+
+export const editItemFromCart = async (req, res) => {
+    const cartId = req.params.id
+    const { productId, quantity } = req.body
+
+    try {
+        const result = await updateItemQuantity(cartId, productId, quantity)
+
+        if (result < 1) return res.status(400).json({ message: 'Failed to edit item quantity.' })
+
+        return res.status(200).json({ message: 'Item edited successfully.' })
+    } catch (error) {
+        console.log(error)
+    }
+}
+
+export const deleteFromCart = async (req, res) => {
+    const cartId = req.params.id
+    const { productId } = req.body
+
+    try {
+
+        const result = await deleteItemFromCart(productId, cartId)
+
+        if (result < 1) return res.status(400).json({ message: 'Failed to remove item from cart.' })
+
+        return res.status(200).json({ message: 'Item removed successfully' })
+    } catch (error) {
+        console.log(error)
+    }
+}
