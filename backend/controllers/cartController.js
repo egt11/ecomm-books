@@ -57,7 +57,7 @@ export const editItemFromCart = async (req, res) => {
 
     try {
         const cart = await getOneCart(userId)
-        if (Number(cartId) !== cart.id) return res.status(400).json({ message: 'Wrong cart.' })
+        if (Number(cartId) !== cart?.id) return res.status(400).json({ message: 'Wrong cart.' })
 
         const result = await updateItemQuantity(cartId, productId, quantity)
 

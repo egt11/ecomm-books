@@ -1,15 +1,17 @@
 import express from 'express'
-import { addUser, deleteUser, editUser, getUserById, getUsers } from '../controllers/userController.js'
+import { addUser, checkoutItems, deleteUser, editUser, getUserById, getUsers, getUserOrder } from '../controllers/userController.js'
 import { verifyToken } from '../middleware/tokenMiddleware.js'
 import { verifyAdminRole } from '../middleware/adminMiddleware.js'
 
 const router = express.Router()
 
 router.get('/', verifyToken, verifyAdminRole, getUsers)
-router.get('/:id', verifyToken, getUserById)
 router.post('/', verifyToken, verifyAdminRole, addUser)
 router.put('/:id', verifyToken, verifyAdminRole, editUser)
 router.delete('/:id', verifyToken, verifyAdminRole, deleteUser)
+router.get('/:id', verifyToken, getUserById)
+router.get('/:id/orders', verifyToken, getUserOrder)
+router.post('/:id/orders', verifyToken, checkoutItems)
 
 
 export default router

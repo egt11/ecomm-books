@@ -1,6 +1,7 @@
 import { getAllUsers, getOneUser, addOneUser, deleteOneUser, editOneUser, checkDuplicateEmail } from "../models/userModel.js";
 import { getUserByEmail } from "../models/authModel.js";
 import bcrypt from 'bcrypt'
+import { addOneOrder, getAllUserOrders } from "../models/orderModel.js";
 
 export const getUsers = async (req, res) => {
     try {
@@ -15,11 +16,12 @@ export const getUsers = async (req, res) => {
 export const getUserById = async (req, res) => {
     const userId = Number(req.params.id)
     const sessionId = req.user.id
+    const role = req.user.role
 
     try {
         const storedUser = await getOneUser(userId)
         if (!storedUser) return res.status(404).json({ message: 'User not found.' })
-        if (sessionId !== storedUser.id) return res.status(400).json({ message: 'Wrong user.' })
+        if (sessionId !== storedUser.id && role !== 'admin') return res.status(400).json({ message: 'Wrong user.' })
 
         const user = {
             id: storedUser.id,
@@ -109,6 +111,41 @@ export const deleteUser = async (req, res) => {
         if (result < 1) return res.status(400).json({ message: 'Failed to delete user.' })
 
         return res.status(200).json({ message: 'User deleted successfully.' })
+    } catch (error) {
+        console.log(error)
+    }
+}
+
+export const getUserOrder = async (req, res) => {
+    const userId = req.user.id
+    const paramsId = Number(req.params.id)
+
+    if (userId !== paramsId) return res.status(400).json({ message: 'Wrong user.' })
+
+    try {
+        const orders = await getAllUserOrders(userId)
+
+        return res.status(200).json({ orders })
+    } catch (error) {
+        console.log(error)
+    }
+}
+
+export const checkoutItems = async (req, res) => {
+    const userId = req.user.id
+    const { items, address } = req.body
+    const paramsId = Number(req.params.id)
+
+    if (userId !== paramsId) return res.status(400).json({ message: 'Wrong user.' })
+
+    let totalPrice = 0
+
+    items.forEach(item => totalPrice += item.price)
+
+    try {
+        await addOneOrder(userId, address, totalPrice, items)
+
+        return res.status(201).json({ message: 'Order placed successfully.' })
     } catch (error) {
         console.log(error)
     }
