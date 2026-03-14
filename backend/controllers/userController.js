@@ -13,11 +13,21 @@ export const getUsers = async (req, res) => {
 }
 
 export const getUserById = async (req, res) => {
-    const userId = req.params.id
+    const userId = Number(req.params.id)
+    const sessionId = req.user.id
 
     try {
-        const user = await getOneUser(userId)
-        if (!user) return res.status(404).json({ message: 'User not found.' })
+        const storedUser = await getOneUser(userId)
+        if (!storedUser) return res.status(404).json({ message: 'User not found.' })
+        if (sessionId !== storedUser.id) return res.status(400).json({ message: 'Wrong user.' })
+
+        const user = {
+            id: storedUser.id,
+            firstName: storedUser.firstname,
+            lastName: storedUser.lastname,
+            email: storedUser.email,
+            role: storedUser.role
+        }
 
         return res.status(200).json({ user })
     } catch (error) {
