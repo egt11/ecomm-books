@@ -1,4 +1,4 @@
-import { addOneAddress, checkDuplicateEmail, deleteUserAddress, editOneAddress, getUserAddressLabel, getUserAllAddresses, getUserOneAddress } from "../models/addressModel.js"
+import { addOneAddress, checkDuplicateEmail, deleteOneAddress, deleteUserAddress, editOneAddress, getAllAddresses, getUserAddressLabel, getUserAllAddresses, getUserOneAddress } from "../models/addressModel.js"
 
 export const addAddress = async (req, res) => {
     const userId = req.user.id
@@ -99,6 +99,30 @@ export const getUserAddresses = async (req, res) => {
         const addresses = await getUserAllAddresses(userId)
 
         return res.status(200).json({ addresses })
+    } catch (error) {
+        console.log(error)
+    }
+}
+
+export const adminGetAllAddresses = async (req, res) => {
+    try {
+        const addresses = await getAllAddresses()
+
+        return res.status(200).json({ addresses })
+    } catch (error) {
+        console.log(error)
+    }
+}
+
+export const adminDeleteAddress = async (req, res) => {
+    const addressId = req.params.id
+
+    try {
+        const result = await deleteOneAddress(addressId)
+
+        if (result < 1) return res.status(400).json({ message: 'Error deleting address' })
+
+        return res.status(200).json({ message: 'Address deleted successfully.' })
     } catch (error) {
         console.log(error)
     }
