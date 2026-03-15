@@ -3,6 +3,7 @@ import { addUser, checkoutItems, deleteUser, editUser, getUserById, getUsers, ge
 import { verifyToken } from '../middleware/tokenMiddleware.js'
 import { verifyAdminRole } from '../middleware/adminMiddleware.js'
 import { addAddress, deleteAddress, editAddress, getUserAddresses } from '../controllers/addressController.js'
+import { addToCart, deleteFromCart, editItemFromCart, getAllCartItems } from '../controllers/cartController.js'
 
 const router = express.Router()
 
@@ -19,5 +20,10 @@ router.get('/:id/addresses', verifyToken, getUserAddresses)
 router.post('/:id/addresses', verifyToken, addAddress)
 router.put('/:id/addresses', verifyToken, editAddress)
 router.delete('/:id/addresses', verifyToken, deleteAddress)
+
+router.post('/:id/carts', verifyToken, addToCart)
+router.put('/:id/carts', verifyToken, editItemFromCart)
+router.delete('/:id/carts', verifyToken, deleteFromCart)
+router.get('/:id/carts', verifyToken, getAllCartItems)
 
 export default router

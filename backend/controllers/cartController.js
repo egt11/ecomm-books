@@ -1,12 +1,15 @@
-import { createOneCart, getOneCart, deleteOneCart } from "../models/cartModel.js";
-import { getItemFromCart, addItemToCart, updateItemQuantity, deleteItemFromCart } from "../models/cartItemsModel.js";
+import { createOneCart, getOneCart } from "../models/cartModel.js";
+import { getItemFromCart, addItemToCart, updateItemQuantity, deleteItemFromCart, getItemsFromCart } from "../models/cartItemsModel.js";
 
 
 export const addToCart = async (req, res) => {
-    const userId = req.user.id
+    const sessionId = req.user.id
+    const userId = Number(req.params.id)
     const { productId, quantity } = req.body
 
-    if (!userId) return res.status(400).json({ message: 'You must be logged in to add items to your cart.' })
+    if (!sessionId) return res.status(400).json({ message: 'You must be logged in to add items to your cart.' })
+
+    if (sessionId !== userId) return res.status(400).json({ message: 'Wrong user' })
 
     if (!productId || !quantity) return res.status(400).json({ message: 'Please input product quantity' })
 
@@ -51,13 +54,16 @@ export const addToCart = async (req, res) => {
 }
 
 export const editItemFromCart = async (req, res) => {
-    const userId = req.user.id
-    const cartId = req.params.id
+    const sessionId = req.user.id
+    const userId = Number(req.params.id)
     const { productId, quantity } = req.body
 
+    if (!productId || !quantity) return res.status(400).json({ message: 'Please input product quantity' })
+
     try {
-        const cart = await getOneCart(userId)
-        if (Number(cartId) !== cart?.id) return res.status(400).json({ message: 'Wrong cart.' })
+        const cart = await getOneCart(sessionId)
+        if (userId !== cart?.user_id) return res.status(400).json({ message: 'Wrong cart.' })
+        const cartId = cart?.id
 
         const result = await updateItemQuantity(cartId, productId, quantity)
 
@@ -70,19 +76,37 @@ export const editItemFromCart = async (req, res) => {
 }
 
 export const deleteFromCart = async (req, res) => {
-    const userId = req.user.id
-    const cartId = req.params.id
+    const sessionId = req.user.id
+    const userId = Number(req.params.id)
     const { productId } = req.body
 
     try {
-        const cart = await getOneCart(userId)
-        if (Number(cartId) !== cart.id) return res.status(400).json({ message: 'Wrong cart.' })
+        const cart = await getOneCart(sessionId)
+        if (userId !== cart?.user_id) return res.status(400).json({ message: 'Wrong cart.' })
+        const cartId = cart?.id
 
         const result = await deleteItemFromCart(productId, cartId)
 
-        if (result < 1) return res.status(400).json({ message: 'Failed to remove item from cart.' })
+        if (result < 1) return res.status(400).json({ message: 'Error removing item from cart.' })
 
         return res.status(200).json({ message: 'Item removed successfully' })
+    } catch (error) {
+        console.log(error)
+    }
+}
+
+export const getAllCartItems = async (req, res) => {
+    const sessionId = req.user.id
+    const userId = Number(req.params.id)
+
+    try {
+        const cart = await getOneCart(sessionId)
+        if (userId !== cart?.user_id) return res.status(400).json({ message: 'Wrong cart.' })
+        const cartId = cart?.id
+
+        const items = await getItemsFromCart(cartId)
+
+        return res.status(200).json({ items })
     } catch (error) {
         console.log(error)
     }

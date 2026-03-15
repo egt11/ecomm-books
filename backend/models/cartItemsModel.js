@@ -13,6 +13,19 @@ export const getItemFromCart = async (productId, cartId) => {
     }
 }
 
+export const getItemsFromCart = async (cartId) => {
+    try {
+        const [rows] = await db.execute(
+            'select * from cart_items where cart_id = ?',
+            [cartId]
+        )
+
+        return rows
+    } catch (error) {
+        console.log(error)
+    }
+}
+
 export const addItemToCart = async (cartId, productId, quantity) => {
     try {
         const [result] = await db.execute(
