@@ -7,6 +7,7 @@ import productRoutes from './routes/productRoutes.js'
 import userRoutes from './routes/userRoutes.js'
 import orderRoutes from './routes/orderRoutes.js'
 import addressRoutes from './routes/addressRoutes.js'
+import categoryRoutes from './routes/categoryRoutes.js'
 
 dotenv.config();
 
@@ -22,6 +23,7 @@ app.use('/api/products', productRoutes)
 app.use('/api/users', userRoutes)
 app.use('/api/orders', orderRoutes)
 app.use('/api/addresses', addressRoutes)
+app.use('/api/categories', categoryRoutes)
 
 const PORT = process.env.PORT || 5000;
 
