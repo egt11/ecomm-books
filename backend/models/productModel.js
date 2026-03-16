@@ -23,6 +23,19 @@ export const getOneProduct = async (id) => {
     }
 }
 
+export const checkDuplicateProduct = async (name, author) => {
+    try {
+        const [rows] = await db.execute(
+            'select * from products where title like ? and author like ?',
+            [name, author]
+        )
+
+        return rows[0]
+    } catch (error) {
+        console.log(error)
+    }
+}
+
 export const addOneProduct = async (newProduct) => {
     const { title, author, description, price, stock, image, categoryId } = newProduct
 
@@ -65,4 +78,6 @@ export const deleteOneProduct = async (id) => {
         console.log(error)
     }
 }
+
+
 

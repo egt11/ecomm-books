@@ -1,4 +1,4 @@
-import { getAllProducts, getOneProduct, addOneProduct, editOneProduct, deleteOneProduct } from "../models/productModel.js";
+import { getAllProducts, getOneProduct, addOneProduct, editOneProduct, deleteOneProduct, checkDuplicateProduct } from "../models/productModel.js";
 import fs from 'fs/promises'
 import path from "path"
 
@@ -33,6 +33,9 @@ export const addProduct = async (req, res) => {
     if (!title || !author || !price || !category) return res.status(400).json({ message: 'Please fill up title, author, price, and category' })
 
     try {
+        const storedProduct = await checkDuplicateProduct(title, author)
+        if (storedProduct) return res.status(409).json({ message: 'Product already exists.' })
+
         const newProduct = {
             title,
             author,
