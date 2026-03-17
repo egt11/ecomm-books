@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { loginUser } from '../../services/authServices';
+import { jwtDecode } from 'jwt-decode'
 
 const Login = () => {
     const [email, setEmail] = useState('');
@@ -20,11 +21,16 @@ const Login = () => {
             const token = response?.data?.token;
             if (token) {
                 localStorage.setItem('token', token);
-                navigate('/');
+                const decoded = jwtDecode(token)
+                decoded.role === 'customer'
+                    ? navigate('/')
+                    : navigate('/dashboard')
             }
         } catch (err) {
             const msg = err?.response?.data?.message || 'Invalid email or password';
             setError([msg]);
+        } finally {
+            setPassword('')
         }
     };
 
