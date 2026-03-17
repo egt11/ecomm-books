@@ -18,7 +18,7 @@ export default function App() {
     <Routes>
       <Route path="/" element={<PublicLayout />}>
         <Route index element={<LandingPage />} />
-        <Route path="products" element={<Shop />} />
+        <Route path="shop" element={<Shop />} />
         <Route path="login" element={<Login />} />
         <Route path="register" element={<Register />} />
       </Route>

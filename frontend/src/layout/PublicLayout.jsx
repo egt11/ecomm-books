@@ -26,6 +26,7 @@ const PublicLayout = () => {
                     </nav>
                 </div>
             </header>
+            
             <main>
                 <Outlet />
             </main>
