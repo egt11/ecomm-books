@@ -2,6 +2,7 @@ import { getAllUsers, getOneUser, addOneUser, deleteOneUser, editOneUser, checkD
 import { getUserByEmail } from "../models/authModel.js";
 import bcrypt from 'bcrypt'
 import { addOneOrder, getAllUserOrders } from "../models/orderModel.js";
+import { getOrderProducts } from "../models/productModel.js";
 
 export const getUsers = async (req, res) => {
     try {
@@ -139,6 +140,20 @@ export const checkoutItems = async (req, res) => {
     if (userId !== paramsId) return res.status(400).json({ message: 'Wrong user.' })
 
     let totalPrice = 0
+
+    const ids = items.map(item => item.id)
+    const placeholders = ids.map(() => '?').join(",")
+
+    const products = await getOrderProducts(ids, placeholders)
+    const productStocks = products.map(product => product.stock)
+
+    for (let i = 0; i < productStocks.length; i++) {
+        if (productStocks[i] >= items[i].quantity) {
+            continue
+        } else {
+            return res.status(400).json({ message: `Item ${items[i].id}'s quantity is greater than item stock.` })
+        }
+    }
 
     items.forEach(item => totalPrice += item.price)
 

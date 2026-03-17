@@ -82,6 +82,16 @@ export const addOneOrder = async (userId, addressId, totalPrice, products) => {
             'insert into order_items (order_id, product_id, quantity, price) values ?',
             [values])
 
+        const cases = products.map(product =>
+            `when ${Number(product.id)} then stock - ${Number(product.quantity)}`
+        ).join(" ")
+
+        const ids = products.map(product => product.id)
+
+        await connection.query(
+            `update products set stock = case id ${cases} end where id in (${ids})`
+        )
+
         await connection.commit()
 
         return orderId

@@ -79,5 +79,18 @@ export const deleteOneProduct = async (id) => {
     }
 }
 
+export const getOrderProducts = async (ids, placeholders) => {
+    try {
+        const [rows] = await db.execute(
+            `select * from products where id in (${placeholders})`,
+            ids
+        )
+
+        return rows
+    } catch (error) {
+        console.log(error)
+    }
+}
+
 
 
