@@ -2,11 +2,13 @@ import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { loginUser } from '../../services/authServices';
 import { jwtDecode } from 'jwt-decode'
+import { useAuth } from '../../context/AuthContext';
 
 const Login = () => {
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
     const [error, setError] = useState([]);
+    const { login } = useAuth()
     const navigate = useNavigate();
 
     const loginUserAPI = async () => {
@@ -20,7 +22,7 @@ const Login = () => {
             const response = await loginUser({ email, password });
             const token = response?.data?.token;
             if (token) {
-                localStorage.setItem('token', token);
+                login(token)
                 const decoded = jwtDecode(token)
                 decoded.role === 'customer'
                     ? navigate('/')
