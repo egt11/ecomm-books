@@ -6,6 +6,7 @@ const AuthContext = createContext()
 export const AuthProvider = ({ children }) => {
     const [token, setToken] = useState(null)
     const [loginInfo, setLoginInfo] = useState({})
+    const [loading, setLoading] = useState(true)
 
     useEffect(() => {
         const storedToken = localStorage.getItem('token')
@@ -13,20 +14,23 @@ export const AuthProvider = ({ children }) => {
             setToken(storedToken)
             setLoginInfo(jwtDecode(storedToken))
         }
+        setLoading(false)
     }, [])
 
     const login = (newToken) => {
         setToken(newToken)
+        setLoginInfo(jwtDecode(newToken))
         localStorage.setItem('token', newToken)
     }
 
     const logout = () => {
         setToken(null)
+        setLoginInfo({})
         localStorage.removeItem('token')
     }
 
     return (
-        <AuthContext.Provider value={{ token, login, logout, loginInfo }}>
+        <AuthContext.Provider value={{ token, login, logout, loginInfo, loading }}>
             {children}
         </AuthContext.Provider>
     )

@@ -1,10 +1,15 @@
-import React from 'react'
-import { Outlet } from 'react-router'
+import React, { useEffect } from 'react'
+import { Navigate, Outlet } from 'react-router'
+import { useAuth } from '../context/AuthContext'
 
 const ProtectedRoute = () => {
-    return (
-        <div>ProtectedRoute</div>
-    )
+    const { loginInfo, loading } = useAuth()
+
+    if (loading) return <div>Loading...</div>
+
+    return loginInfo.role === 'admin'
+        ? <Outlet />
+        : <Navigate to="/" replace />
 }
 
 export default ProtectedRoute

@@ -6,9 +6,11 @@ import Shop from "./pages/public/Shop"
 import Login from "./pages/public/Login"
 import Register from "./pages/public/Register"
 
+import ProtectedRoute from "./components/ProtectedRoute"
 import DashboardLayout from "./layout/DashboardLayout"
 import Dashboard from "./pages/admin/Dashboard"
 import Products from "./pages/admin/Products"
+import Categories from "./pages/admin/Categories"
 import Users from "./pages/admin/Users"
 import Orders from "./pages/admin/Orders"
 import Settings from "./pages/admin/Settings"
@@ -23,14 +25,16 @@ export default function App() {
         <Route path="register" element={<Register />} />
       </Route>
 
-      <Route path="/dashboard" element={<DashboardLayout />}>
-        <Route index element={<Dashboard />} />
-        <Route path="products" element={<Products />} />
-        <Route path="users" element={<Users />} />
-        <Route path="orders" element={<Orders />} />
-        <Route path="settings" element={<Settings />} />
+      <Route element={<ProtectedRoute />}>
+        <Route path="/dashboard" element={<DashboardLayout />}>
+          <Route index element={<Dashboard />} />
+          <Route path="products" element={<Products />} />
+          <Route path="categories" element={<Categories />} />
+          <Route path="users" element={<Users />} />
+          <Route path="orders" element={<Orders />} />
+          <Route path="settings" element={<Settings />} />
+        </Route>
       </Route>
-
     </Routes>
   )
 }
