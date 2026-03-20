@@ -92,5 +92,17 @@ export const getOrderProducts = async (ids, placeholders) => {
     }
 }
 
+export const getFeaturedProducts = async () => {
+    try {
+        const [rows] = await db.execute(
+            'select p.title, p.price, p.image_url, c.name as category from products p inner join categories c on p.category_id = c.id where not c.parent_id = 2 limit 4'
+        )
+
+        return rows
+    } catch (error) {
+        console.log(error)
+    }
+}
+
 
 

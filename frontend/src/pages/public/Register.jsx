@@ -53,15 +53,14 @@ const Register = () => {
     };
 
     return (
-        <div className="p-4 font-sans">
-            <div className="w-full max-w-md bg-white rounded-2xl shadow-xl p-8">
+        <div className="min-h-[90vh] p-4 font-sans flex items-center justify-center bg-slate-50">
+            <div className="w-full max-w-md bg-white rounded-2xl shadow-xl p-8 border border-slate-100">
                 <div className="text-center mb-8">
                     <h1 className="text-3xl font-bold text-slate-900">Create Account</h1>
                     <p className="text-slate-500 mt-2">Register to start your reading journey.</p>
                 </div>
 
                 <form onSubmit={handleSubmit} className="space-y-5">
-                    {/* Alerts */}
                     {error.length > 0 && (
                         <div className="bg-red-50 border-l-4 border-red-500 p-4 rounded-r-lg animate-in fade-in slide-in-from-top-1">
                             {error.map((err, index) => (
@@ -133,14 +132,14 @@ const Register = () => {
 
                     <button
                         type="submit"
-                        className="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold py-3 rounded-lg shadow-lg transition-transform active:scale-[0.98]"
+                        className="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-lg shadow-lg shadow-blue-200 transition-all active:scale-[0.98]"
                     >
                         Create Account
                     </button>
 
                     <p className="text-center text-slate-600 text-sm mt-4">
                         Already have an account?{' '}
-                        <Link to="/login" className="text-blue-600 font-semibold hover:underline">
+                        <Link to="/login" className="text-blue-600 font-semibold hover:text-blue-700 hover:underline">
                             Login
                         </Link>
                     </p>

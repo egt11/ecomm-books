@@ -1,4 +1,4 @@
-import { getAllProducts, getOneProduct, addOneProduct, editOneProduct, deleteOneProduct, checkDuplicateProduct } from "../models/productModel.js";
+import { getAllProducts, getOneProduct, addOneProduct, editOneProduct, deleteOneProduct, checkDuplicateProduct, getFeaturedProducts } from "../models/productModel.js";
 import fs from 'fs/promises'
 import path from "path"
 
@@ -21,6 +21,16 @@ export const getProductById = async (req, res) => {
 
         return res.status(200).json({ product })
 
+    } catch (error) {
+        console.log(error)
+    }
+}
+
+export const getFeatured = async (req, res) => {
+    try {
+        const products = await getFeaturedProducts()
+
+        return res.status(200).json({ products })
     } catch (error) {
         console.log(error)
     }
