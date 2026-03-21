@@ -1,15 +1,12 @@
 import { Outlet, Link } from 'react-router'
 import { ShoppingCart } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
+import Loading from '../components/Loading'
 
 const PublicLayout = () => {
     const { loginInfo, loading, logout } = useAuth()
 
-    if (loading) return (
-        <div className="h-screen w-full flex items-center justify-center">
-            <span className="loading loading-spinner loading-lg"></span>
-        </div>
-    )
+    if (loading) return <Loading />
 
     return (
         <div className='min-h-screen flex flex-col w-full bg-base-100'>

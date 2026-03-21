@@ -10,6 +10,7 @@ import {
     Sparkles,
     Library
 } from 'lucide-react';
+import Loading from '../../components/Loading.jsx';
 
 const LandingPage = () => {
     const [featuredProducts, setFeaturedProducts] = useState([]);
@@ -47,14 +48,7 @@ const LandingPage = () => {
         fetchProducts();
     }, []);
 
-    if (loading) {
-        return (
-            <div className="min-h-screen flex flex-col items-center justify-center bg-blue-50">
-                <div className="w-8 h-8 border-2 border-blue-600 border-t-transparent rounded-full animate-spin mb-4"></div>
-                <p className="text-blue-600 font-medium tracking-tight">Opening the library...</p>
-            </div>
-        );
-    }
+    if (loading) return <Loading />
 
     return (
         <div className="bg-blue-50 text-slate-900 font-sans selection:bg-blue-600 selection:text-white">

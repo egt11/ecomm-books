@@ -1,11 +1,11 @@
-import React, { useEffect } from 'react'
 import { Navigate, Outlet } from 'react-router'
 import { useAuth } from '../context/AuthContext'
+import Loading from './Loading'
 
 const ProtectedRoute = () => {
     const { loginInfo, loading } = useAuth()
 
-    if (loading) return <div>Loading...</div>
+    if (loading) return <Loading />
 
     return loginInfo.role === 'admin'
         ? <Outlet />
