@@ -2,6 +2,8 @@ import React, { useEffect, useState } from 'react'
 import { Search, X } from 'lucide-react'
 import { getCategories } from '../../services/categoryServices.js'
 import { filterProducts, getAllProducts, searchProduct } from '../../services/productServices.js'
+import { Link } from 'react-router'
+import Loading from '../../components/Loading.jsx'
 
 const Shop = () => {
   const [search, setSearch] = useState('')
@@ -56,7 +58,11 @@ const Shop = () => {
     filterBooks()
   }, [selectedCategory])
 
-  if (loading) return <div>loading</div>
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, []);
+
+  if (loading) return <Loading />
 
   return (
     <div className="bg-gray-50 min-h-screen">
@@ -137,7 +143,8 @@ const Shop = () => {
       <div className="container mx-auto px-6 py-8 pb-16">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 md:gap-8">
           {products.map((product) => (
-            <div
+            <Link
+              to={`/shop/${product.id}`}
               key={product.id}
               className="group bg-white rounded-xl shadow-sm hover:shadow-md transition-all duration-300 overflow-hidden border border-gray-100"
             >
@@ -167,7 +174,7 @@ const Shop = () => {
                   </button>
                 </div>
               </div>
-            </div>
+            </Link>
           ))}
         </div>
 

@@ -6,6 +6,12 @@ export const getAllProducts = async () => {
     return response
 }
 
+export const getOneProduct = async (id) => {
+    const response = api.get(`/products/${id}`)
+
+    return response
+}
+
 export const getFeaturedProducts = async () => {
     const response = api.get('/products/featured')
 

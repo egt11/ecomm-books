@@ -3,6 +3,7 @@ import { Route, Routes } from "react-router"
 import PublicLayout from "./layout/PublicLayout"
 import LandingPage from "./pages/public/LandingPage"
 import Shop from "./pages/public/Shop"
+import ProductPage from "./pages/public/ProductPage"
 import Login from "./pages/public/Login"
 import Register from "./pages/public/Register"
 
@@ -21,6 +22,7 @@ export default function App() {
       <Route path="/" element={<PublicLayout />}>
         <Route index element={<LandingPage />} />
         <Route path="shop" element={<Shop />} />
+        <Route path="shop/:id" element={<ProductPage />} />
         <Route path="login" element={<Login />} />
         <Route path="register" element={<Register />} />
       </Route>
