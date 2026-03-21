@@ -11,3 +11,15 @@ export const getFeaturedProducts = async () => {
 
     return response
 }
+
+export const searchProduct = async (search) => {
+    const response = api.get(`/products/?search=${search}`)
+
+    return response
+}
+
+export const filterProducts = async (filter) => {
+    const response = api.get(`/products/?category=${filter}`)
+
+    return response
+}

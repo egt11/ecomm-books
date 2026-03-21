@@ -1,22 +1,33 @@
 import React, { useEffect, useState } from 'react'
 import { Search, X } from 'lucide-react'
 import { getCategories } from '../../services/categoryServices.js'
-import { getAllProducts } from '../../services/productServices.js'
+import { filterProducts, getAllProducts, searchProduct } from '../../services/productServices.js'
 
 const Shop = () => {
   const [search, setSearch] = useState('')
   const [loading, setLoading] = useState(true)
   const [categories, setCategories] = useState([])
   const [products, setProducts] = useState([])
-  const [selectedCategory, setSelectedCategory] = useState('All')
+  const [selectedCategory, setSelectedCategory] = useState('all')
+
+  const searchBook = async (value) => {
+    const products = await searchProduct(value)
+    setProducts(products?.data?.products)
+  }
+
+  const handleFilterCategory = async (category) => {
+    setSelectedCategory(category)
+    filterBooks()
+  }
 
   const handleSearch = (e) => {
     e.preventDefault()
-    // will include search function here
+    searchBook(search)
   }
 
   const clearSearch = () => {
     setSearch('')
+    searchBook('')
   }
 
   useEffect(() => {
@@ -31,6 +42,19 @@ const Shop = () => {
     }
     fetchData()
   }, [])
+
+  useEffect(() => {
+    const filterBooks = async () => {
+      if (selectedCategory === 'all') {
+        const products = await getAllProducts()
+        setProducts(products?.data?.products)
+      } else {
+        const products = await filterProducts(selectedCategory.id)
+        setProducts(products?.data?.products)
+      }
+    }
+    filterBooks()
+  }, [selectedCategory])
 
   if (loading) return <div>loading</div>
 
@@ -86,17 +110,17 @@ const Shop = () => {
         <div className="overflow-x-auto pb-4">
           <div className="flex gap-3 min-w-max">
             <button
-              onClick={() => setSelectedCategory('All')}
-              className={`px-6 py-2.5 rounded-full font-medium transition-all whitespace-nowrap ${selectedCategory === 'All'
+              onClick={() => handleFilterCategory('all')}
+              className={`px-6 py-2.5 rounded-full font-medium transition-all whitespace-nowrap ${selectedCategory === 'all'
                 ? 'bg-blue-600 text-white shadow-md'
                 : 'bg-white text-gray-700 border border-gray-300 hover:bg-gray-50 hover:border-gray-400'
                 }`}>
-              All
+              all
             </button>
             {categories.map((category) => (
               <button
                 key={category.id}
-                onClick={() => setSelectedCategory(category)}
+                onClick={() => handleFilterCategory(category)}
                 className={`px-6 py-2.5 rounded-full font-medium transition-all whitespace-nowrap ${selectedCategory === category
                   ? 'bg-blue-600 text-white shadow-md'
                   : 'bg-white text-gray-700 border border-gray-300 hover:bg-gray-50 hover:border-gray-400'

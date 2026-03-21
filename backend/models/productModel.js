@@ -104,5 +104,31 @@ export const getFeaturedProducts = async () => {
     }
 }
 
+export const getSearchProduct = async (search) => {
+    try {
+        const [rows] = await db.query(
+            `select * from products where title like '%${search}%' or author like '%${search}%'`,
+            [search]
+        )
+
+        return rows
+    } catch (error) {
+        console.log(error)
+    }
+}
+
+export const getProductByCategory = async (categoryId) => {
+    try {
+        const [rows] = await db.execute(
+            'select * from products where category_id = ?',
+            [categoryId]
+        )
+
+        return rows
+    } catch (error) {
+        console.log(error)
+    }
+} 
+
 
 
