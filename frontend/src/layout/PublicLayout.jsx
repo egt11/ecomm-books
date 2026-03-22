@@ -6,6 +6,8 @@ import Loading from '../components/Loading'
 const PublicLayout = () => {
     const { loginInfo, loading, logout } = useAuth()
 
+
+
     if (loading) return <Loading />
 
     return (
@@ -42,7 +44,7 @@ const PublicLayout = () => {
                         <Link to="/" className="btn btn-ghost text-xl font-bold text-blue-600">ReadMe</Link>
                     </div>
 
-                    <div className="navbar-center hidden lg:flex">
+                    <div className={`${loginInfo.role === undefined ? 'navbar-end' : 'navbar-center'} hidden lg:flex`}>
                         <ul className="menu menu-horizontal px-1 gap-2">
                             <li><Link to="/">Home</Link></li>
                             <li><Link to="/shop">Shop</Link></li>
@@ -65,25 +67,26 @@ const PublicLayout = () => {
                         </ul>
                     </div>
 
-                    <div className="navbar-end">
-                        <div className="dropdown dropdown-end">
-                            <div tabIndex={0} role="button" className="btn btn-ghost btn-circle">
-                                <div className="indicator">
-                                    <ShoppingCart size={22} />
-                                    <span className="badge badge-sm badge-primary indicator-item">8</span>
+                    {loginInfo.role !== undefined &&
+                        <div className="navbar-end">
+                            <div className="dropdown dropdown-end">
+                                <div tabIndex={0} role="button" className="btn btn-ghost btn-circle">
+                                    <div className="indicator">
+                                        <ShoppingCart size={22} />
+                                        <span className="badge badge-sm badge-primary indicator-item">8</span>
+                                    </div>
                                 </div>
-                            </div>
-                            <div tabIndex={0} className="card card-compact dropdown-content bg-base-100 z-1 mt-3 w-64 shadow-xl border border-gray-100">
-                                <div className="card-body">
-                                    <span className="text-lg font-bold">8 Items</span>
-                                    <span className="text-blue-600 font-medium">Subtotal: $999</span>
-                                    <div className="card-actions">
-                                        <button className="btn btn-primary btn-block btn-sm">View cart</button>
+                                <div tabIndex={0} className="card card-compact dropdown-content bg-base-100 z-1 mt-3 w-64 shadow-xl border border-gray-100">
+                                    <div className="card-body">
+                                        <span className="text-lg font-bold">8 Items</span>
+                                        <span className="text-blue-600 font-medium">Subtotal: $999</span>
+                                        <div className="card-actions">
+                                            <Link to="/cart" className='btn btn-primary btn-block btn-sm'>View cart</Link>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
-                        </div>
-                    </div>
+                        </div>}
                 </div>
             </header>
 
