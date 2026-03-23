@@ -13,7 +13,7 @@ export const getAllProducts = async () => {
 export const getOneProduct = async (id) => {
     try {
         const [rows] = await db.execute(
-            'select * from products where id = ?',
+            'select p.title, p.author, p.description, p.price, p.stock, p.image_url, c.name as category from products p inner join categories c on p.category_id = c.id where p.id = ?',
             [id]
         )
 

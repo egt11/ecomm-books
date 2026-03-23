@@ -4,13 +4,32 @@ import { getOneProduct } from '../../services/productServices';
 import { ShoppingCart, ChevronLeft, Minus, Plus } from 'lucide-react';
 import { Link } from 'react-router';
 import Loading from '../../components/Loading';
+import { useAuth } from '../../context/AuthContext';
+import { addToCart } from '../../services/cartServices';
+import Success from '../../components/Success';
 
 const ProductPage = () => {
+    const { loginInfo } = useAuth()
     const { id } = useParams();
     const [product, setProduct] = useState({});
     const [quantity, setQuantity] = useState(1);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
+    const [success, setSuccess] = useState(null)
+
+    const addToCartAPI = async () => {
+        const userId = loginInfo?.id
+        const item = {
+            productId: id,
+            quantity
+        }
+        try {
+            const response = await addToCart(userId, item)
+            setSuccess(response?.data?.message)
+        } catch (error) {
+            console.log(error?.response?.data?.message)
+        }
+    }
 
     useEffect(() => {
         const fetchProduct = async () => {
@@ -104,6 +123,7 @@ const ProductPage = () => {
                         </div>
 
                         {/* Order Section */}
+                        {success && <Success message={success} />}
                         <div className="space-y-6 pt-8 border-t border-slate-100">
                             <div className="flex flex-col sm:flex-row items-start sm:items-center gap-6">
                                 {/* Quantity Selector */}
@@ -136,6 +156,7 @@ const ProductPage = () => {
                                 {/* Add to Cart Button */}
                                 <div className="flex-1 w-full flex flex-col gap-2 pt-6">
                                     <button
+                                        onClick={addToCartAPI}
                                         disabled={product.stock <= 0}
                                         className="w-full bg-blue-600 hover:bg-blue-700 disabled:bg-slate-200 disabled:cursor-not-allowed text-white font-bold py-4 rounded-2xl shadow-lg shadow-blue-100 transition-all flex items-center justify-center gap-3 active:scale-[0.98]"
                                     >

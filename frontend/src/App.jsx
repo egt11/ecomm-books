@@ -4,6 +4,7 @@ import PublicLayout from "./layout/PublicLayout"
 import LandingPage from "./pages/public/LandingPage"
 import Shop from "./pages/public/Shop"
 import ProductPage from "./pages/public/ProductPage"
+import Cart from "./pages/public/Cart"
 import Login from "./pages/public/Login"
 import Register from "./pages/public/Register"
 
@@ -23,6 +24,7 @@ export default function App() {
         <Route index element={<LandingPage />} />
         <Route path="shop" element={<Shop />} />
         <Route path="shop/:id" element={<ProductPage />} />
+        <Route path="cart" element={<Cart />} />
         <Route path="login" element={<Login />} />
         <Route path="register" element={<Register />} />
       </Route>
