@@ -1,29 +1,159 @@
 import React, { useEffect, useState } from 'react'
 import { useAuth } from '../../context/AuthContext'
 import Loading from '../../components/Loading'
-import { getUser } from '../../services/userServices'
+import { getItemsFromCart } from '../../services/cartServices'
+import { Trash2, Minus, Plus, ShoppingBag, ArrowLeft } from 'lucide-react'
+import { Link } from 'react-router'
 
 const Cart = () => {
     const { loginInfo, loading } = useAuth()
-    const [user, setUser] = useState({})
+    const [items, setItems] = useState([])
 
     useEffect(() => {
-        const fetchUser = async () => {
+        const fetchItems = async () => {
             const { id } = loginInfo
-            const user = await getUser(id)
-            setUser(user?.data?.user)
+            const items = await getItemsFromCart(id)
+            setItems(items?.data?.items)
         }
-        fetchUser()
+        fetchItems()
     }, [])
 
     if (loading) return <Loading />
 
+    if (items.length < 1) return (
+        <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+            <div className="text-center">
+                <ShoppingBag className="w-16 h-16 text-gray-400 mx-auto mb-4" />
+                <p className="text-gray-500 text-lg mb-4">No items yet. Add books to your cart to view them here.</p>
+                <Link to="/shop" className="inline-block bg-blue-600 text-white px-6 py-3 rounded-lg font-medium hover:bg-blue-700 transition-colors">
+                    Continue Shopping
+                </Link>
+            </div>
+        </div>
+    )
+
     return (
-        <>
-            <div>{user.firstName}</div>
-            <div>{user.lastName}</div>
-            <div>{user.email}</div>
-        </>
+        <div className="bg-gray-50 py-12">
+            <div className="container mx-auto px-6 max-w-6xl">
+                {/* Header */}
+                <div className="mb-8">
+                    <h1 className="text-3xl font-bold text-gray-900">Shopping Cart</h1>
+                    <p className="text-gray-600 mt-2">{items.length} {items.length === 1 ? 'item' : 'items'} in your cart</p>
+                </div>
+
+                {/* Cart Items */}
+                <div className="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
+                    {/* Desktop Table Header - Hidden on mobile */}
+                    <div className="hidden md:grid md:grid-cols-12 gap-4 px-6 py-4 bg-gray-50 border-b border-gray-200 text-sm font-medium text-gray-600">
+                        <div className="col-span-6">Product</div>
+                        <div className="col-span-2 text-center">Price</div>
+                        <div className="col-span-2 text-center">Quantity</div>
+                        <div className="col-span-2 text-right">Subtotal</div>
+                    </div>
+
+                    {/* Cart Items List */}
+                    <div className="divide-y divide-gray-200">
+                        {items.map(item => (
+                            <div key={item.id} className="p-6">
+                                {/* Mobile Layout */}
+                                <div className="md:hidden">
+                                    <div className="flex gap-4 mb-4">
+                                        <div className="w-24 h-32 bg-gray-100 rounded-lg overflow-hidden shrink-0">
+                                            <img
+                                                src={`${import.meta.env.VITE_IMG_URL}${item.image}`}
+                                                alt={item.title}
+                                                className="w-full h-full object-cover"
+                                            />
+                                        </div>
+                                        <div className="flex-1">
+                                            <h3 className="font-semibold text-gray-900 text-lg">{item.title}</h3>
+                                            <p className="text-gray-600 text-sm">by {item.author}</p>
+                                            <p className="text-blue-600 font-semibold mt-2">${item.price}</p>
+                                        </div>
+                                    </div>
+
+                                    <div className="flex items-center justify-between gap-4 mt-4 pt-4 border-t border-gray-100">
+                                        <div className="flex items-center gap-2">
+                                            <button className="w-8 h-8 rounded-lg border border-gray-300 flex items-center justify-center hover:bg-gray-50 transition-colors shrink-0">
+                                                <Minus className="w-4 h-4 text-gray-600" />
+                                            </button>
+                                            <span className="w-10 text-center font-medium">{item.quantity || 1}</span>
+                                            <button className="w-8 h-8 rounded-lg border border-gray-300 flex items-center justify-center hover:bg-gray-50 transition-colors shrink-0">
+                                                <Plus className="w-4 h-4 text-gray-600" />
+                                            </button>
+                                        </div>
+                                        <div className="flex items-center gap-4">
+                                            <span className="font-bold text-gray-900">${item.subtotal}</span>
+                                            <button className="text-red-500 hover:text-red-700 transition-colors shrink-0">
+                                                <Trash2 className="w-5 h-5" />
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                {/* Desktop Layout */}
+                                <div className="hidden md:grid md:grid-cols-12 gap-4 items-center">
+                                    <div className="col-span-6 flex items-center gap-4">
+                                        <div className="w-20 h-28 bg-gray-100 rounded-lg overflow-hidden shrink-0">
+                                            <img
+                                                src={`${import.meta.env.VITE_IMG_URL}${item.image}`}
+                                                alt={item.title}
+                                                className="w-full h-full object-cover"
+                                            />
+                                        </div>
+                                        <div>
+                                            <h3 className="font-semibold text-gray-900">{item.title}</h3>
+                                            <p className="text-gray-600 text-sm">by {item.author}</p>
+                                        </div>
+                                    </div>
+                                    <div className="col-span-2 text-center">
+                                        <span className="text-gray-900">${item.price}</span>
+                                    </div>
+                                    <div className="col-span-2">
+                                        <div className="flex items-center justify-center gap-2">
+                                            <button className="w-8 h-8 rounded-lg border border-gray-300 flex items-center justify-center hover:bg-gray-50 transition-colors shrink-0">
+                                                <Minus className="w-4 h-4 text-gray-600" />
+                                            </button>
+                                            <span className="w-10 text-center font-medium">{item.quantity || 1}</span>
+                                            <button className="w-8 h-8 rounded-lg border border-gray-300 flex items-center justify-center hover:bg-gray-50 transition-colors shrink-0">
+                                                <Plus className="w-4 h-4 text-gray-600" />
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <div className="col-span-2 text-right flex items-center justify-end gap-4">
+                                        <span className="font-bold text-gray-900">${item.subtotal}</span>
+                                        <button className="text-red-500 hover:text-red-700 transition-colors shrink-0">
+                                            <Trash2 className="w-5 h-5" />
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+
+                    {/* Cart Footer */}
+                    <div className="px-6 py-4 bg-gray-50 border-t border-gray-200">
+                        <div className="flex flex-col md:flex-row justify-between items-center gap-4">
+                            <Link to="/shop" className="flex items-center gap-2 text-gray-600 hover:text-blue-600 transition-colors whitespace-nowrap">
+                                <ArrowLeft className="w-4 h-4" />
+                                Continue Shopping
+                            </Link>
+                            <div className="flex flex-col md:flex-row items-center gap-4">
+                                <div className="text-right">
+                                    <p className="text-sm text-gray-600">Total</p>
+                                    <p className="text-2xl font-bold text-gray-900">
+                                        ${items.reduce((total, item) => total + parseFloat(item.subtotal), 0).toFixed(2)}
+                                    </p>
+                                </div>
+                                <button className="bg-blue-600 text-white px-8 py-3 rounded-lg font-semibold hover:bg-blue-700 transition-colors whitespace-nowrap">
+                                    Proceed to Checkout
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
     )
 }
 

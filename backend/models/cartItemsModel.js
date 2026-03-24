@@ -16,7 +16,7 @@ export const getItemFromCart = async (productId, cartId) => {
 export const getItemsFromCart = async (cartId) => {
     try {
         const [rows] = await db.execute(
-            'select * from cart_items where cart_id = ?',
+            'select p.id, p.title, p.author, p.price, p.image_url as image, ci.quantity, p.price * ci.quantity as subtotal from products p inner join cart_items ci on p.id = ci.product_id where ci.cart_id = ?',
             [cartId]
         )
 

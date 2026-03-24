@@ -5,3 +5,9 @@ export const addToCart = async (userId, item) => {
     
     return response
 }
+
+export const getItemsFromCart = async (userId) => {
+    const response = await api.get(`/users/${userId}/carts`)
+
+    return response
+}
