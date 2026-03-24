@@ -23,7 +23,7 @@ router.delete('/:id/addresses', verifyToken, deleteAddress)
 
 router.post('/:id/carts', verifyToken, addToCart)
 router.put('/:id/carts', verifyToken, editItemFromCart)
-router.delete('/:id/carts', verifyToken, deleteFromCart)
+router.delete('/:userId/carts/:productId', verifyToken, deleteFromCart)
 router.get('/:id/carts', verifyToken, getAllCartItems)
 
 export default router

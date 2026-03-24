@@ -1,22 +1,48 @@
 import React, { useEffect, useState } from 'react'
 import { useAuth } from '../../context/AuthContext'
 import Loading from '../../components/Loading'
-import { getItemsFromCart } from '../../services/cartServices'
+import { deleteItemFromCart, getItemsFromCart } from '../../services/cartServices'
 import { Trash2, Minus, Plus, ShoppingBag, ArrowLeft } from 'lucide-react'
 import { Link } from 'react-router'
+import Success from '../../components/Success'
+import ConfirmModal from '../../components/ConfirmModal'
 
 const Cart = () => {
     const { loginInfo, loading } = useAuth()
     const [items, setItems] = useState([])
+    const [isVisible, setIsVisible] = useState(false)
+    const [selectedItem, setSelectedItem] = useState(null)
+    const [success, setSuccess] = useState(null)
+
+    const closeModal = () => setIsVisible(false)
+
+    const handleDelete = (item) => {
+        setSelectedItem(item)
+        setIsVisible(true)
+    }
+
+    const deleteItemAPI = async () => {
+        try {
+            const userId = loginInfo?.id
+            const response = await deleteItemFromCart(userId, selectedItem.id)
+            setSuccess(response?.data?.message)
+        } catch (error) {
+            console.log(error)
+        } finally {
+            setIsVisible(false)
+            setSelectedItem(null)
+        }
+    }
 
     useEffect(() => {
+        setSuccess(null)
         const fetchItems = async () => {
             const { id } = loginInfo
             const items = await getItemsFromCart(id)
             setItems(items?.data?.items)
         }
         fetchItems()
-    }, [])
+    }, [success])
 
     if (loading) return <Loading />
 
@@ -34,12 +60,14 @@ const Cart = () => {
 
     return (
         <div className="bg-gray-50 py-12">
-            <div className="container mx-auto px-6 max-w-6xl">
+            <div className="container mx-auto px-6 max-w-6xl flex flex-col gap-6">
                 {/* Header */}
-                <div className="mb-8">
+                <div>
                     <h1 className="text-3xl font-bold text-gray-900">Shopping Cart</h1>
                     <p className="text-gray-600 mt-2">{items.length} {items.length === 1 ? 'item' : 'items'} in your cart</p>
                 </div>
+
+                {success && <Success message={success} />}
 
                 {/* Cart Items */}
                 <div className="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
@@ -84,7 +112,7 @@ const Cart = () => {
                                         </div>
                                         <div className="flex items-center gap-4">
                                             <span className="font-bold text-gray-900">${item.subtotal}</span>
-                                            <button className="text-red-500 hover:text-red-700 transition-colors shrink-0">
+                                            <button onClick={() => handleDelete(item)} className="text-red-500 hover:text-red-700 transition-colors shrink-0">
                                                 <Trash2 className="w-5 h-5" />
                                             </button>
                                         </div>
@@ -122,7 +150,7 @@ const Cart = () => {
                                     </div>
                                     <div className="col-span-2 text-right flex items-center justify-end gap-4">
                                         <span className="font-bold text-gray-900">${item.subtotal}</span>
-                                        <button className="text-red-500 hover:text-red-700 transition-colors shrink-0">
+                                        <button onClick={() => handleDelete(item)} className="text-red-500 hover:text-red-700 transition-colors shrink-0">
                                             <Trash2 className="w-5 h-5" />
                                         </button>
                                     </div>
@@ -153,6 +181,8 @@ const Cart = () => {
                     </div>
                 </div>
             </div>
+
+            {isVisible && <ConfirmModal onClose={closeModal} OnConfirm={() => deleteItemAPI(selectedItem.id)} />}
         </div>
     )
 }

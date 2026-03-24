@@ -77,8 +77,8 @@ export const editItemFromCart = async (req, res) => {
 
 export const deleteFromCart = async (req, res) => {
     const sessionId = req.user.id
-    const userId = Number(req.params.id)
-    const { productId } = req.body
+    const userId = Number(req.params.userId)
+    const productId = Number(req.params.productId)
 
     try {
         const cart = await getOneCart(sessionId)
