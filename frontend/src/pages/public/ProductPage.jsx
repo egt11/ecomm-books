@@ -27,7 +27,7 @@ const ProductPage = () => {
             const response = await addToCart(userId, item)
             setSuccess(response?.data?.message)
         } catch (error) {
-            console.log(error?.response?.data?.message)
+            setError(error?.response?.data?.message)
         }
     }
 

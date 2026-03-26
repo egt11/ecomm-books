@@ -16,7 +16,7 @@ export const verifyToken = (req, res, next) => {
         req.user = decodedToken
         next()
     } catch (error) {
-        console.log(error)
+        return res.status(401).json({message: 'Token is expired. Please log out and log in again.'})
     }
 }
 
