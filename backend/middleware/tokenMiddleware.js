@@ -5,7 +5,7 @@ dotenv.config()
 
 export const verifyToken = (req, res, next) => {
     const header = req.headers.authorization
-    if (!header) return res.status(400).json({ message: 'No token provided.' })
+    if (!header) return res.status(400).json({ message: 'No token provided. Please log in first.' })
 
     const token = header.split(" ")[1]
 

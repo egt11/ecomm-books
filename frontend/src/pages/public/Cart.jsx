@@ -182,7 +182,7 @@ const Cart = () => {
                 </div>
             </div>
 
-            {isVisible && <ConfirmModal onClose={closeModal} OnConfirm={() => deleteItemAPI(selectedItem.id)} />}
+            {isVisible && <ConfirmModal onClose={closeModal} onConfirm={() => deleteItemAPI(selectedItem.id)} />}
         </div>
     )
 }
