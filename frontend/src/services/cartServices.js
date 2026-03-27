@@ -17,3 +17,9 @@ export const deleteItemFromCart = async (userId, productId) => {
 
     return response
 }
+
+export const editItemQuantity = async (userId, item) => {
+    const response = await api.put(`/users/${userId}/carts`, item)
+
+    return response
+}

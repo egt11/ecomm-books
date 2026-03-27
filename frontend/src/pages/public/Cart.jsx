@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from 'react'
 import { useAuth } from '../../context/AuthContext'
 import Loading from '../../components/Loading'
-import { deleteItemFromCart, getItemsFromCart } from '../../services/cartServices'
-import { Trash2, Minus, Plus, ShoppingBag, ArrowLeft } from 'lucide-react'
+import { deleteItemFromCart, editItemQuantity, getItemsFromCart } from '../../services/cartServices'
+import { Trash2, Minus, Plus, ShoppingBag, ArrowLeft, Edit2, Check, X } from 'lucide-react'
 import { Link } from 'react-router'
 import Success from '../../components/Success'
 import ConfirmModal from '../../components/ConfirmModal'
@@ -11,6 +11,8 @@ const Cart = () => {
     const { loginInfo, loading } = useAuth()
     const [items, setItems] = useState([])
     const [isVisible, setIsVisible] = useState(false)
+    const [isEditing, setIsEditing] = useState(false)
+    const [quantity, setQuantity] = useState(1)
     const [selectedItem, setSelectedItem] = useState(null)
     const [success, setSuccess] = useState(null)
 
@@ -19,6 +21,18 @@ const Cart = () => {
     const handleDelete = (item) => {
         setSelectedItem(item)
         setIsVisible(true)
+    }
+
+    const handleEdit = (item) => {
+        setSelectedItem(item)
+        setQuantity(item.quantity)
+        setIsEditing(true)
+    }
+
+    const cancelEdit = () => {
+        setIsEditing(false)
+        setSelectedItem(null)
+        setQuantity(1)
     }
 
     const deleteItemAPI = async () => {
@@ -34,6 +48,23 @@ const Cart = () => {
         }
     }
 
+    const editQuantityAPI = async (productId) => {
+        try {
+            const userId = loginInfo?.id
+            const item = {
+                productId,
+                quantity
+            }
+            const response = await editItemQuantity(userId, item)
+            setSuccess(response?.data?.message)
+        } catch (error) {
+            console.log(error)
+        } finally {
+            setIsEditing(false)
+            setSelectedItem(null)
+        }
+    }
+
     useEffect(() => {
         setSuccess(null)
         const fetchItems = async () => {
@@ -43,6 +74,12 @@ const Cart = () => {
         }
         fetchItems()
     }, [success])
+
+    useEffect(() => {
+        if (selectedItem) {
+            setQuantity(selectedItem.quantity)
+        }
+    }, [selectedItem])
 
     if (loading) return <Loading />
 
@@ -102,16 +139,59 @@ const Cart = () => {
 
                                     <div className="flex items-center justify-between gap-4 mt-4 pt-4 border-t border-gray-100">
                                         <div className="flex items-center gap-2">
-                                            <button className="w-8 h-8 rounded-lg border border-gray-300 flex items-center justify-center hover:bg-gray-50 transition-colors shrink-0">
-                                                <Minus className="w-4 h-4 text-gray-600" />
-                                            </button>
-                                            <span className="w-10 text-center font-medium">{item.quantity || 1}</span>
-                                            <button className="w-8 h-8 rounded-lg border border-gray-300 flex items-center justify-center hover:bg-gray-50 transition-colors shrink-0">
-                                                <Plus className="w-4 h-4 text-gray-600" />
-                                            </button>
+                                            {isEditing && selectedItem?.id === item.id ? (
+                                                <div className="flex items-center gap-2">
+                                                    <input
+                                                        type="number"
+                                                        value={quantity}
+                                                        onChange={(e) => setQuantity(parseInt(e.target.value) || 1)}
+                                                        min="1"
+                                                        className="w-20 h-8 text-center border border-gray-300 rounded-lg focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-200"
+                                                    />
+                                                </div>
+                                            ) : (
+                                                <>
+                                                    <button 
+                                                        onClick={() => handleEdit(item)} 
+                                                        className="w-8 h-8 rounded-lg border border-gray-300 flex items-center justify-center hover:bg-gray-50 transition-colors shrink-0"
+                                                    >
+                                                        <Minus className="w-4 h-4 text-gray-600" />
+                                                    </button>
+                                                    <span className="w-10 text-center font-medium">{item.quantity || 1}</span>
+                                                    <button 
+                                                        onClick={() => handleEdit(item)} 
+                                                        className="w-8 h-8 rounded-lg border border-gray-300 flex items-center justify-center hover:bg-gray-50 transition-colors shrink-0"
+                                                    >
+                                                        <Plus className="w-4 h-4 text-gray-600" />
+                                                    </button>
+                                                </>
+                                            )}
                                         </div>
                                         <div className="flex items-center gap-4">
                                             <span className="font-bold text-gray-900">${item.subtotal}</span>
+                                            {isEditing && selectedItem?.id === item.id ? (
+                                                <div className="flex items-center gap-2">
+                                                    <button 
+                                                        onClick={() => editQuantityAPI(item.id)} 
+                                                        className="text-green-600 hover:text-green-700 transition-colors shrink-0"
+                                                    >
+                                                        <Check className="w-5 h-5" />
+                                                    </button>
+                                                    <button 
+                                                        onClick={cancelEdit} 
+                                                        className="text-red-500 hover:text-red-700 transition-colors shrink-0"
+                                                    >
+                                                        <X className="w-5 h-5" />
+                                                    </button>
+                                                </div>
+                                            ) : (
+                                                <button 
+                                                    onClick={() => handleEdit(item)} 
+                                                    className="text-blue-600 hover:text-blue-700 transition-colors shrink-0"
+                                                >
+                                                    <Edit2 className="w-5 h-5" />
+                                                </button>
+                                            )}
                                             <button onClick={() => handleDelete(item)} className="text-red-500 hover:text-red-700 transition-colors shrink-0">
                                                 <Trash2 className="w-5 h-5" />
                                             </button>
@@ -139,13 +219,39 @@ const Cart = () => {
                                     </div>
                                     <div className="col-span-2">
                                         <div className="flex items-center justify-center gap-2">
-                                            <button className="w-8 h-8 rounded-lg border border-gray-300 flex items-center justify-center hover:bg-gray-50 transition-colors shrink-0">
-                                                <Minus className="w-4 h-4 text-gray-600" />
-                                            </button>
-                                            <span className="w-10 text-center font-medium">{item.quantity || 1}</span>
-                                            <button className="w-8 h-8 rounded-lg border border-gray-300 flex items-center justify-center hover:bg-gray-50 transition-colors shrink-0">
-                                                <Plus className="w-4 h-4 text-gray-600" />
-                                            </button>
+                                            {isEditing && selectedItem?.id === item.id ? (
+                                                <div className="flex items-center gap-2">
+                                                    <input
+                                                        type="number"
+                                                        value={quantity}
+                                                        onChange={(e) => setQuantity(parseInt(e.target.value) || 1)}
+                                                        min="1"
+                                                        className="w-20 h-10 text-center border border-gray-300 rounded-lg focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-200"
+                                                    />
+                                                    <button
+                                                        onClick={() => editQuantityAPI(item.id)}
+                                                        className="p-1.5 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors shrink-0"
+                                                    >
+                                                        <Check className="w-4 h-4" />
+                                                    </button>
+                                                    <button
+                                                        onClick={cancelEdit}
+                                                        className="p-1.5 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors shrink-0"
+                                                    >
+                                                        <X className="w-4 h-4" />
+                                                    </button>
+                                                </div>
+                                            ) : (
+                                                <>
+                                                    <button
+                                                        onClick={() => handleEdit(item)}
+                                                        className="p-1.5 text-blue-600 hover:bg-blue-50 rounded-lg transition-colors shrink-0"
+                                                    >
+                                                        <Edit2 className="w-4 h-4" />
+                                                    </button>
+                                                    <span className="w-10 text-center font-medium">{item.quantity || 1}</span>
+                                                </>
+                                            )}
                                         </div>
                                     </div>
                                     <div className="col-span-2 text-right flex items-center justify-end gap-4">
@@ -182,7 +288,7 @@ const Cart = () => {
                 </div>
             </div>
 
-            {isVisible && <ConfirmModal onClose={closeModal} onConfirm={() => deleteItemAPI(selectedItem.id)} />}
+            {isVisible && <ConfirmModal onClose={closeModal} onConfirm={deleteItemAPI} />}
         </div>
     )
 }
