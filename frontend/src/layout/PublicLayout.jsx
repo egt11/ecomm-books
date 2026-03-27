@@ -2,9 +2,32 @@ import { Outlet, Link } from 'react-router'
 import { ShoppingCart } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import Loading from '../components/Loading'
+import { useEffect, useState } from 'react'
+import { getItemsFromCart } from '../services/cartServices'
+import { getUser } from '../services/userServices'
 
 const PublicLayout = () => {
     const { loginInfo, loading, logout } = useAuth()
+    const [user, setUser] = useState({})
+    const [items, setItems] = useState([])
+
+    useEffect(() => {
+        if (!loginInfo?.id) return;
+
+        const fetchUserData = async () => {
+            const userId = loginInfo?.id
+            try {
+                const user = await getUser(userId)
+                const items = await getItemsFromCart(userId)
+
+                setUser(user?.data?.user)
+                setItems(items?.data?.items)
+            } catch (error) {
+                console.log(error)
+            }
+        }
+        fetchUserData()
+    }, [loginInfo?.id])
 
 
 
@@ -69,24 +92,14 @@ const PublicLayout = () => {
 
                     {loginInfo.role !== undefined &&
                         <div className="navbar-end">
-                            <div className="dropdown dropdown-end">
-                                <div tabIndex={0} role="button" className="btn btn-ghost btn-circle">
-                                    <div className="indicator">
-                                        <ShoppingCart size={22} />
-                                        <span className="badge badge-sm badge-primary indicator-item">8</span>
-                                    </div>
-                                </div>
-                                <div tabIndex={0} className="card card-compact dropdown-content bg-base-100 z-1 mt-3 w-64 shadow-xl border border-gray-100">
-                                    <div className="card-body">
-                                        <span className="text-lg font-bold">8 Items</span>
-                                        <span className="text-blue-600 font-medium">Subtotal: $999</span>
-                                        <div className="card-actions">
-                                            <Link to="/cart" className='btn btn-primary btn-block btn-sm'>View cart</Link>
-                                        </div>
-                                    </div>
-                                </div>
+                            <div className="indicator">
+                                <Link to="/cart">
+                                    <ShoppingCart size={22} />
+                                    <span className="badge badge-sm badge-primary indicator-item">{items.length}</span>
+                                </Link>
                             </div>
-                        </div>}
+                        </div>
+                    }
                 </div>
             </header>
 
