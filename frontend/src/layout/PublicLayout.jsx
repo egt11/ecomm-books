@@ -27,7 +27,7 @@ const PublicLayout = () => {
             }
         }
         fetchUserData()
-    }, [loginInfo?.id])
+    }, [loginInfo?.id, items])
 
 
 
