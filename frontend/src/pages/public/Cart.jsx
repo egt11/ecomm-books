@@ -279,9 +279,9 @@ const Cart = () => {
                                         ${items.reduce((total, item) => total + parseFloat(item.subtotal), 0).toFixed(2)}
                                     </p>
                                 </div>
-                                <button className="bg-blue-600 text-white px-8 py-3 rounded-lg font-semibold hover:bg-blue-700 transition-colors whitespace-nowrap">
+                                <Link to="/checkout" className="bg-blue-600 text-white px-8 py-3 rounded-lg font-semibold hover:bg-blue-700 transition-colors whitespace-nowrap">
                                     Proceed to Checkout
-                                </button>
+                                </Link>
                             </div>
                         </div>
                     </div>
