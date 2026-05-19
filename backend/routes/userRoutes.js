@@ -18,8 +18,8 @@ router.post('/:id/orders', verifyToken, checkoutItems)
 
 router.get('/:id/addresses', verifyToken, getUserAddresses)
 router.post('/:id/addresses', verifyToken, addAddress)
-router.put('/:id/addresses', verifyToken, editAddress)
-router.delete('/:id/addresses', verifyToken, deleteAddress)
+router.put('/:id/addresses/:addressId', verifyToken, editAddress)
+router.delete('/:id/addresses/:addressId', verifyToken, deleteAddress)
 
 router.post('/:id/carts', verifyToken, addToCart)
 router.put('/:id/carts', verifyToken, editItemFromCart)

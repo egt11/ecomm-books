@@ -3,25 +3,23 @@ import { useAuth } from '../../context/AuthContext'
 import Loading from '../../components/Loading'
 import { getItemsFromCart } from '../../services/cartServices'
 import { Navigate, Link } from 'react-router'
-import { ArrowLeft, ShoppingBag, MapPin, CreditCard, Truck, Home, Building2, MapPinned } from 'lucide-react'
+import { ArrowLeft, ShoppingBag, MapPin, CreditCard, Truck, Home, Building2, MapPinned, CheckCircle, PlusCircle } from 'lucide-react'
+import { getUserAddresses } from '../../services/addressServices'
 
 const Checkout = () => {
     const { loginInfo, loading } = useAuth()
     const [items, setItems] = useState([])
-    const [region, setRegion] = useState('')
-    const [province, setProvince] = useState('')
-    const [city, setCity] = useState('')
-    const [barangay, setBarangay] = useState('')
-    const [street, setStreet] = useState('')
-    const [postal, setPostal] = useState('')
-    const [label, setLabel] = useState('')
+    const [addresses, setAddresses] = useState([])
+    const [selectedAddress, setSelectedAddresses] = useState(null)
 
     useEffect(() => {
         const id = loginInfo?.id
         const fetchItems = async () => {
             try {
                 const items = await getItemsFromCart(id)
+                const addresses = await getUserAddresses(id)
                 setItems(items?.data?.items)
+                setAddresses(addresses?.data?.addresses)
             } catch (error) {
                 console.log(error)
             }
@@ -164,115 +162,59 @@ const Checkout = () => {
                                         <MapPin className="w-5 h-5 text-blue-600" />
                                         <h2 className="text-xl font-semibold text-gray-900">Shipping Address</h2>
                                     </div>
-                                    <p className="text-sm text-gray-500 mt-1">Enter your delivery details</p>
+                                    <p className="text-sm text-gray-500 mt-1">Select a delivery address</p>
                                 </div>
 
-                                <form className="p-6">
-                                    <div className="space-y-4">
-                                        <div>
-                                            <label className="block text-sm font-medium text-gray-700 mb-1">
-                                                <div className="flex items-center gap-1">
-                                                    <Building2 className="w-3.5 h-3.5" />
-                                                    <span>Region</span>
-                                                </div>
-                                            </label>
-                                            <input
-                                                type="text"
-                                                placeholder="Enter your region"
-                                                value={region}
-                                                onChange={(e) => setRegion(e.target.value)}
-                                                className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-200 transition-all"
-                                            />
-                                        </div>
-
-                                        <div>
-                                            <label className="block text-sm font-medium text-gray-700 mb-1">
-                                                <div className="flex items-center gap-1">
-                                                    <MapPinned className="w-3.5 h-3.5" />
-                                                    <span>Province</span>
-                                                </div>
-                                            </label>
-                                            <input
-                                                type="text"
-                                                placeholder="Enter your province"
-                                                value={province}
-                                                onChange={(e) => setProvince(e.target.value)}
-                                                className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-200 transition-all"
-                                            />
-                                        </div>
-
-                                        <div>
-                                            <label className="block text-sm font-medium text-gray-700 mb-1">
-                                                <div className="flex items-center gap-1">
-                                                    <Home className="w-3.5 h-3.5" />
-                                                    <span>City/Municipality</span>
-                                                </div>
-                                            </label>
-                                            <input
-                                                type="text"
-                                                placeholder="Enter your city"
-                                                value={city}
-                                                onChange={(e) => setCity(e.target.value)}
-                                                className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-200 transition-all"
-                                            />
-                                        </div>
-
-                                        <div>
-                                            <label className="block text-sm font-medium text-gray-700 mb-1">
-                                                <div className="flex items-center gap-1">
-                                                    <MapPinned className="w-3.5 h-3.5" />
-                                                    <span>Barangay</span>
-                                                </div>
-                                            </label>
-                                            <input
-                                                type="text"
-                                                placeholder="Enter your barangay"
-                                                value={barangay}
-                                                onChange={(e) => setBarangay(e.target.value)}
-                                                className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-200 transition-all"
-                                            />
-                                        </div>
-
-                                        <div>
-                                            <label className="block text-sm font-medium text-gray-700 mb-1">
-                                                <div className="flex items-center gap-1">
-                                                    <Truck className="w-3.5 h-3.5" />
-                                                    <span>Street Address</span>
-                                                </div>
-                                            </label>
-                                            <input
-                                                type="text"
-                                                placeholder="House number, street name"
-                                                value={street}
-                                                onChange={(e) => setStreet(e.target.value)}
-                                                className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-200 transition-all"
-                                            />
-                                        </div>
-
-                                        <div className="grid grid-cols-2 gap-4">
-                                            <div>
-                                                <label className="block text-sm font-medium text-gray-700 mb-1">Postal Code</label>
+                                <div className="p-6">
+                                    {/* Address Selection */}
+                                    <div className="space-y-3">
+                                        {addresses.map((address) => (
+                                            <label
+                                                onClick={() => setSelectedAddresses(address)}
+                                                key={address.id}
+                                                className="flex items-start gap-3 p-4 border border-gray-200 rounded-xl hover:bg-gray-50 transition-colors cursor-pointer"
+                                            >
                                                 <input
-                                                    type="text"
-                                                    placeholder="Postal code"
-                                                    value={postal}
-                                                    onChange={(e) => setPostal(e.target.value)}
-                                                    className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-200 transition-all"
+                                                    type="radio"
+                                                    name="shippingAddress"
+                                                    value={address.id}
+                                                    className="mt-1 w-4 h-4 text-blue-600 focus:ring-blue-500 border-gray-300"
                                                 />
-                                            </div>
-
-                                            <div>
-                                                <label className="block text-sm font-medium text-gray-700 mb-1">Address Label</label>
-                                                <input
-                                                    type="text"
-                                                    placeholder="e.g., Home, Office"
-                                                    value={label}
-                                                    onChange={(e) => setLabel(e.target.value)}
-                                                    className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-200 transition-all"
-                                                />
-                                            </div>
-                                        </div>
+                                                <div className="flex-1">
+                                                    <div className="flex items-center justify-between mb-1">
+                                                        <span className="font-semibold text-gray-900">
+                                                            {address.label}
+                                                        </span>
+                                                    </div>
+                                                    <div className="space-y-0.5 text-sm text-gray-600">
+                                                        <p>{address.street}</p>
+                                                        <p>{address.barangay}, {address.city}</p>
+                                                        <p>{address.province}, {address.region}</p>
+                                                        <p>Postal Code: {address.postal}</p>
+                                                    </div>
+                                                </div>
+                                            </label>
+                                        ))}
                                     </div>
+
+                                    {/* Add New Address Link */}
+                                    <div className="mt-4 pt-2">
+                                        <Link
+                                            to="/address"
+                                            className="inline-flex items-center gap-2 text-blue-600 hover:text-blue-700 font-medium transition-colors group"
+                                        >
+                                            <Home className="w-4 h-4 group-hover:scale-110 transition-transform" />
+                                            View My Addresses
+                                        </Link>
+                                    </div>
+
+                                    {addresses.length === 0 && (
+                                        <div className="text-center py-8">
+                                            <MapPin className="w-12 h-12 text-gray-400 mx-auto mb-3" />
+                                            <p className="text-gray-500">No saved addresses</p>
+                                            <p className="text-sm text-gray-400 mt-1">Please add an address to continue</p>
+                                        </div>
+                                    )}
 
                                     <div className="mt-8 pt-6 border-t border-gray-200">
                                         <button
@@ -282,11 +224,8 @@ const Checkout = () => {
                                             <CreditCard className="w-5 h-5" />
                                             Place Order
                                         </button>
-                                        <p className="text-xs text-gray-500 text-center mt-4">
-                                            By placing your order, you agree to our Terms of Service
-                                        </p>
                                     </div>
-                                </form>
+                                </div>
                             </div>
                         </div>
                     </div>

@@ -62,7 +62,7 @@ export const getUserAddressLabel = async (userId, label) => {
     }
 }
 
-export const checkDuplicateEmail = async (userId, label, addressId) => {
+export const checkDuplicateAddress = async (userId, label, addressId) => {
     try {
         const [rows] = await db.execute(
             'select * from addresses where user_id = ? and label = ? and not id = ?',

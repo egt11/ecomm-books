@@ -1,4 +1,4 @@
-import { addOneAddress, checkDuplicateEmail, deleteOneAddress, deleteUserAddress, editOneAddress, getAllAddresses, getUserAddressLabel, getUserAllAddresses, getUserOneAddress } from "../models/addressModel.js"
+import { addOneAddress, checkDuplicateAddress, deleteOneAddress, deleteUserAddress, editOneAddress, getAllAddresses, getUserAddressLabel, getUserAllAddresses, getUserOneAddress } from "../models/addressModel.js"
 
 export const addAddress = async (req, res) => {
     const userId = req.user.id
@@ -36,7 +36,8 @@ export const addAddress = async (req, res) => {
 export const editAddress = async (req, res) => {
     const userId = req.user.id
     const paramsId = Number(req.params.id)
-    const { region, province, city, barangay, street, postal, label, addressId } = req.body
+    const addressId = Number(req.params.addressId)
+    const { region, province, city, barangay, street, postal, label} = req.body
 
     if (userId !== paramsId) return res.status(400).json({ message: 'Wrong user.' })
 
@@ -47,8 +48,8 @@ export const editAddress = async (req, res) => {
 
         if (!storedAddress || storedAddress.id !== addressId) return res.status(400).json({ message: 'Wrong user address.' })
 
-        const duplicateEmail = await checkDuplicateEmail(userId, label, addressId)
-        if (duplicateEmail) return res.status(400).json({ message: 'Label already exists.' })
+        const duplicateAddress = await checkDuplicateAddress(userId, label, addressId)
+        if (duplicateAddress) return res.status(400).json({ message: 'Label already exists.' })
 
         const editedAddress = {
             userId,
@@ -75,7 +76,7 @@ export const editAddress = async (req, res) => {
 export const deleteAddress = async (req, res) => {
     const userId = req.user.id
     const paramsId = Number(req.params.id)
-    const { addressId } = req.body
+    const addressId = Number(req.params.addressId)
 
     if (userId !== paramsId) return res.status(400).json({ message: 'Wrong user.' })
 
