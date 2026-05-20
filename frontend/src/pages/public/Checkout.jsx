@@ -2,17 +2,50 @@ import React, { useEffect, useState } from 'react'
 import { useAuth } from '../../context/AuthContext'
 import Loading from '../../components/Loading'
 import { getItemsFromCart } from '../../services/cartServices'
-import { Navigate, Link } from 'react-router'
+import { Navigate, Link, useNavigate } from 'react-router'
 import { ArrowLeft, ShoppingBag, MapPin, CreditCard, Truck, Home, Building2, MapPinned, CheckCircle, PlusCircle } from 'lucide-react'
 import { getUserAddresses } from '../../services/addressServices'
+import { checkout } from '../../services/orderServices'
+import Success from '../../components/Success'
 
 const Checkout = () => {
     const { loginInfo, loading } = useAuth()
     const [items, setItems] = useState([])
     const [addresses, setAddresses] = useState([])
     const [selectedAddress, setSelectedAddresses] = useState(null)
+    const [success, setSuccess] = useState(null)
+    const navigate = useNavigate()
+
+    const subtotal = items.reduce((total, item) => total + parseFloat(item.subtotal), 0)
+    const shippingFee = 40
+    const total = subtotal + shippingFee
+
+    const placeOrder = async () => {
+        setSuccess(null)
+        if (!selectedAddress) {
+            console.error('Select an address.')
+            return
+        }
+        try {
+            const userId = loginInfo?.id
+            const addressId = selectedAddress?.id
+            const order = {
+                items,
+                address: selectedAddress?.id
+            }
+
+            const response = await checkout(userId, order)
+            setSuccess(response?.data?.message)
+        } catch (error) {
+            console.log(error)
+        } finally {
+            setSelectedAddresses(null)
+            navigate('/order-placed')
+        }
+    }
 
     useEffect(() => {
+        setSuccess(null)
         const id = loginInfo?.id
         const fetchItems = async () => {
             try {
@@ -26,10 +59,6 @@ const Checkout = () => {
         }
         fetchItems()
     }, [])
-
-    const subtotal = items.reduce((total, item) => total + parseFloat(item.subtotal), 0)
-    const shippingFee = 40
-    const total = subtotal + shippingFee
 
     if (loading) return <Loading />
 
@@ -56,6 +85,12 @@ const Checkout = () => {
                             </div>
                         </div>
                     </div>
+
+                    {success && (
+                        <div className="mb-6">
+                            <Success message={success} />
+                        </div>
+                    )}
 
                     <div className="grid lg:grid-cols-3 gap-8">
                         {/* Order Summary - Left side on desktop */}
@@ -220,6 +255,7 @@ const Checkout = () => {
                                         <button
                                             type="submit"
                                             className="w-full bg-blue-600 text-white py-3.5 rounded-xl font-semibold hover:bg-blue-700 transition-colors flex items-center justify-center gap-2"
+                                            onClick={placeOrder}
                                         >
                                             <CreditCard className="w-5 h-5" />
                                             Place Order

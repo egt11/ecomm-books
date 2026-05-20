@@ -26,15 +26,15 @@ export const getOneCart = async (userId) => {
     }
 }
 
-// export const deleteOneCart = async (userId) => {
-//     try {
-//         const [result] = await db.execute(
-//             'delete from carts where user_id = ?',
-//             [userId]
-//         )
+export const deleteOneCart = async (userId) => {
+    try {
+        const [result] = await db.execute(
+            'delete from carts where user_id = ?',
+            [userId]
+        )
 
-//         return result.affectedRows
-//     } catch (error) {
-//         console.log(error)
-//     }
-// }
+        return result.affectedRows
+    } catch (error) {
+        console.log(error)
+    }
+}

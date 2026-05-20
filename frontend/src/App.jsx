@@ -6,6 +6,8 @@ import Shop from "./pages/public/Shop"
 import ProductPage from "./pages/public/ProductPage"
 import Cart from "./pages/public/Cart"
 import Checkout from "./pages/public/Checkout"
+import OrderPlaced from "./pages/public/OrderPlaced"
+import UserOrders from "./pages/admin/Orders"
 import Address from "./pages/public/Address"
 import Login from "./pages/public/Login"
 import Register from "./pages/public/Register"
@@ -28,6 +30,8 @@ export default function App() {
         <Route path="shop/:id" element={<ProductPage />} />
         <Route path="cart" element={<Cart />} />
         <Route path="checkout" element={<Checkout />} />
+        <Route path="order-placed" element={<OrderPlaced />} />
+        <Route path="user-orders" element={<UserOrders />} />
         <Route path="address" element={<Address />} />
         <Route path="login" element={<Login />} />
         <Route path="register" element={<Register />} />
